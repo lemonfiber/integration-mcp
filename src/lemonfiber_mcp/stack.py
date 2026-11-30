@@ -27,7 +27,7 @@ from lemonfiber_mcp.shapes import Reach
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Mapping
 
-    from lemonfiber import AsyncClient, JobStanding, Json, Query
+    from lemonfiber import ActionName, AsyncClient, JobStanding, Json, Query
 
     from lemonfiber_mcp.shapes import ToolShape
 
@@ -182,12 +182,15 @@ async def read(client: AsyncClient, shape: ToolShape, arguments: Mapping[str, ob
 
 async def rehearse(client: AsyncClient, shape: ToolShape, arguments: Mapping[str, object]) -> object:
     """Ask an action what it would do, writing nothing."""
-    return await client.act(shape.target, cast("Mapping[str, Json]", {**arguments, DRY_RUN: True}))
+    return await client.act(
+        cast("ActionName", shape.target),
+        cast("Mapping[str, Json]", {**arguments, DRY_RUN: True}),
+    )
 
 
 async def act(client: AsyncClient, shape: ToolShape, arguments: Mapping[str, object]) -> object:
     """Carry an action out, following its work for a while where it runs on."""
-    answer = await client.act(shape.target, cast("Mapping[str, Json]", dict(arguments)))
+    answer = await client.act(cast("ActionName", shape.target), cast("Mapping[str, Json]", dict(arguments)))
     if answer["kind"] != JOB_KIND:
         return answer
     try:

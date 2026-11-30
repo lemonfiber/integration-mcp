@@ -9,15 +9,27 @@ from dataclasses import dataclass, field
 from http import HTTPMethod, HTTPStatus
 from typing import TYPE_CHECKING, Final
 
-from lemonfiber._generated import READS
+from lemonfiber._generated import READS, ActionRequest
 from lemonfiber.files import PICTURE_MOST, PICTURE_TYPES
 from lemonfiber.problems import MisaskedError
-from lemonfiber.reads import ACTIONS, BUNDLE, CAPABILITIES, DEVICE_KEYS, JOBS, KEY_CLAIMS, KEYS, LOGS, SESSION
+from lemonfiber.reads import (
+    ACTIONS,
+    BUNDLE,
+    CAPABILITIES,
+    DEVICE_KEYS,
+    JOBS,
+    KEY_CLAIMS,
+    KEYS,
+    LOGS,
+    PUSH_ENDPOINTS,
+    SESSION,
+)
 
 if TYPE_CHECKING:
     from lemonfiber.credential import Credential
     from lemonfiber.device_keys import Registering
     from lemonfiber.keys import Minting
+    from lemonfiber.push_endpoints import PushEndpointRegistering
     from lemonfiber.reads import Read
 
 type Scalar = str | int | bool
@@ -91,6 +103,17 @@ def declared_over(headers: Mapping[str, str], most: int) -> bool:
 def segment(name: str) -> str:
     """Write a name as one path segment, so a separator in it reaches lemonfiber as written."""
     return urllib.parse.quote(name, safe=NOTHING_SAFE)
+
+
+def held(name: str, sentence: str) -> str:
+    """Write a name as one path segment, refusing with `sentence` one a URL would resolve away."""
+    if name in UNKEPT_SEGMENTS:
+        raise MisaskedError(sentence, status=HTTPStatus.BAD_REQUEST)
+    return segment(name)
+
+
+A_JOB: Final = "Work is named by the name its accepting reply gave it, and what was given is not a name that can be sent."
+"""What a job's name a URL would resolve away is refused with."""
 
 
 def search(query: Query | None) -> str:
@@ -172,7 +195,8 @@ def logs_call(services: Sequence[str], forms: Sequence[str], tail: int | None) -
 
 def bundle_call(name: str) -> Call:
     """Ask for one support bundle, by the name it was written under."""
-    return Call(HTTPMethod.GET, f"{BUNDLE}/{segment(name)}", {"Accept": ANY_TYPE})
+    sentence = "A support bundle is named by the name it was written under, and what was given is not a name that can be sent."
+    return Call(HTTPMethod.GET, f"{BUNDLE}/{held(name, sentence)}", {"Accept": ANY_TYPE})
 
 
 def picture_call(template: str, name: str, value: str, query: Query | None) -> Call:
@@ -181,14 +205,29 @@ def picture_call(template: str, name: str, value: str, query: Query | None) -> C
     return Call(HTTPMethod.GET, path + search(query), {"Accept": ", ".join(PICTURE_TYPES)}, most=PICTURE_MOST)
 
 
-def action_call(name: str, arguments: Mapping[str, Json] | None) -> Call:
-    """Tell lemonfiber to do something the command line could also do."""
-    return posted(f"{ACTIONS}/{segment(name)}", arguments or {})
+def action_call(action: ActionRequest | str, arguments: Mapping[str, Json] | None) -> Call:
+    """Tell lemonfiber to do something the command line could also do: a request, or an action by name."""
+    if isinstance(action, str):
+        sentence = "An action is named by its name, and what was given is not a name that can be sent."
+        return posted(f"{ACTIONS}/{held(action, sentence)}", arguments or {})
+    if arguments is not None:
+        sentence = "An action's request carries its own arguments, and was given more beside it."
+        raise MisaskedError(sentence, status=HTTPStatus.BAD_REQUEST)
+    return posted(f"{ACTIONS}/{segment(action.ACTION)}", action.arguments())
 
 
 def job_call(job: str, method: HTTPMethod) -> Call:
     """Ask where work stands with `GET`, or let its name go with `DELETE`."""
-    return Call(method, f"{JOBS}/{segment(job)}", {"Accept": JSON_TYPE})
+    return Call(method, f"{JOBS}/{held(job, A_JOB)}", {"Accept": JSON_TYPE})
+
+
+FORGET: Final = "forget"
+"""What a job's path is followed by where its name is let go and its work left running."""
+
+
+def forget_call(job: str) -> Call:
+    """Let a name go and leave the work it stands for running."""
+    return Call(HTTPMethod.POST, f"{JOBS}/{held(job, A_JOB)}/{FORGET}", {"Accept": JSON_TYPE})
 
 
 def session_call(password: str, name: str | None) -> Call:
@@ -239,17 +278,39 @@ def device_key_challenge_call(name: str) -> Call:
     return Call(HTTPMethod.POST, f"{device_key_path(name)}/challenge", {"Accept": JSON_TYPE})
 
 
-def revoke_device_key_call(name: str) -> Call:
+def revoke_device_key_call(name: str, *, dry_run: bool = False) -> Call:
     """Revoke one device key, by its name as one path segment."""
-    return Call(HTTPMethod.DELETE, device_key_path(name), {"Accept": JSON_TYPE})
+    return removed(device_key_path(name), dry_run=dry_run)
+
+
+def register_push_endpoint_call(registering: PushEndpointRegistering) -> Call:
+    """Register a push endpoint with its name, its address, and its WebPush key and secret in base64url."""
+    return posted(
+        PUSH_ENDPOINTS,
+        {
+            "name": registering.name,
+            "endpoint": registering.endpoint,
+            "p256dh": base64url(registering.p256dh),
+            "auth": base64url(registering.auth),
+        },
+    )
+
+
+def push_endpoints_call() -> Call:
+    """Ask for the push endpoints this credential keeps."""
+    return Call(HTTPMethod.GET, PUSH_ENDPOINTS, {"Accept": JSON_TYPE})
+
+
+def remove_push_endpoint_call(name: str, *, dry_run: bool = False) -> Call:
+    """Remove one push endpoint, by its name as one path segment, refusing a name a URL would resolve away."""
+    sentence = "A push endpoint is named by its name, and what was given is not a name that can be sent."
+    return removed(f"{PUSH_ENDPOINTS}/{held(name, sentence)}", dry_run=dry_run)
 
 
 def device_key_path(name: str) -> str:
     """Return the door of one device key, refusing a name a URL would resolve away."""
-    if name in UNKEPT_SEGMENTS:
-        sentence = "A device key is named by its name, and what was given is not a name that can be sent."
-        raise MisaskedError(sentence, status=HTTPStatus.BAD_REQUEST)
-    return f"{DEVICE_KEYS}/{segment(name)}"
+    sentence = "A device key is named by its name, and what was given is not a name that can be sent."
+    return f"{DEVICE_KEYS}/{held(name, sentence)}"
 
 
 def base64url(raw: bytes) -> str:
@@ -257,12 +318,10 @@ def base64url(raw: bytes) -> str:
     return base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
 
 
-def revoke_call(name: str) -> Call:
+def revoke_call(name: str, *, dry_run: bool = False) -> Call:
     """Revoke one integration key, by its name as one path segment, refusing a name a URL would resolve away."""
-    if name in UNKEPT_SEGMENTS:
-        sentence = "A key is revoked by its name, and what was given is not a name that can be sent."
-        raise MisaskedError(sentence, status=HTTPStatus.BAD_REQUEST)
-    return Call(HTTPMethod.DELETE, f"{KEYS}/{segment(name)}", {"Accept": JSON_TYPE})
+    sentence = "A key is revoked by its name, and what was given is not a name that can be sent."
+    return removed(f"{KEYS}/{held(name, sentence)}", dry_run=dry_run)
 
 
 def collect_call(claim: str) -> Call:
@@ -270,7 +329,15 @@ def collect_call(claim: str) -> Call:
     return posted(KEY_CLAIMS, {"claim": claim})
 
 
-def posted(path: str, body: Mapping[str, Json]) -> Call:
+def removed(path: str, *, dry_run: bool) -> Call:
+    """Remove what `path` names, or, where `dry_run` asks, answer with what removing it would come to."""
+    if not dry_run:
+        return Call(HTTPMethod.DELETE, path, {"Accept": JSON_TYPE})
+    headers = {"Accept": JSON_TYPE, "Content-Type": JSON_TYPE}
+    return Call(HTTPMethod.DELETE, path, headers, json.dumps({"dry_run": True}).encode())
+
+
+def posted(path: str, body: Mapping[str, object]) -> Call:
     """Send a JSON body to a door that takes one, asking to be answered in JSON."""
     headers = {"Accept": JSON_TYPE, "Content-Type": JSON_TYPE}
     return Call(HTTPMethod.POST, path, headers, json.dumps(dict(body)).encode())
