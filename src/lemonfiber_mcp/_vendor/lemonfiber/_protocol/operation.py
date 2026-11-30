@@ -24,13 +24,17 @@ from lemonfiber._protocol.calls import (
     collect_call,
     device_key_challenge_call,
     device_keys_call,
+    forget_call,
     job_call,
     keys_call,
     logs_call,
     mint_call,
     picture_call,
+    push_endpoints_call,
     read_call,
     register_device_key_call,
+    register_push_endpoint_call,
+    remove_push_endpoint_call,
     revoke_call,
     revoke_device_key_call,
     session_call,
@@ -41,6 +45,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
     from lemonfiber._generated import (
+        ActionRequest,
         DeviceChallengeEnvelope,
         DeviceKeyEnvelope,
         DeviceKeysEnvelope,
@@ -50,6 +55,8 @@ if TYPE_CHECKING:
         LogEnvelope,
         MintedKey,
         MintedKeyEnvelope,
+        PushEndpointEnvelope,
+        PushEndpointsEnvelope,
     )
     from lemonfiber._protocol.calls import Json, Query
     from lemonfiber.capabilities import CapabilitySet
@@ -58,6 +65,7 @@ if TYPE_CHECKING:
     from lemonfiber.files import BundleFile, Picture
     from lemonfiber.jobs import JobStanding
     from lemonfiber.keys import Minting
+    from lemonfiber.push_endpoints import PushEndpointRegistering
     from lemonfiber.reads import Read
 
 
@@ -96,9 +104,9 @@ def picture(template: str, name: str, value: str, query: Query | None) -> Operat
     return Operation(picture_call(template, name, value, query), picture_of, again=True)
 
 
-def action(name: str, arguments: Mapping[str, Json] | None) -> Operation[Envelope]:
-    """Tell lemonfiber to do something the command line could also do."""
-    return Operation(action_call(name, arguments), envelope_of)
+def action(action: ActionRequest | str, arguments: Mapping[str, Json] | None) -> Operation[Envelope]:
+    """Tell lemonfiber to do something the command line could also do: a request, or an action by name."""
+    return Operation(action_call(action, arguments), envelope_of)
 
 
 def job(name: str) -> Operation[JobStanding]:
@@ -109,6 +117,11 @@ def job(name: str) -> Operation[JobStanding]:
 def release(name: str) -> Operation[JobStanding]:
     """Let a name go, ending the work it stands for, and say where it now stands."""
     return Operation(job_call(name, HTTPMethod.DELETE), lambda answer: standing_of(name, answer))
+
+
+def forget(name: str) -> Operation[JobStanding]:
+    """Let a name go, leaving the work it stands for running, and say where that work stood."""
+    return Operation(forget_call(name), lambda answer: standing_of(name, answer))
 
 
 def admission(password: str, name: str | None) -> Operation[Session]:
@@ -134,9 +147,9 @@ def mint_claim(minting: Minting) -> Operation[KeyClaimEnvelope]:
     return Operation(mint_call(minting, claim=True), lambda answer: expect(envelope_of(answer), "key-claim"))
 
 
-def revoke(name: str) -> Operation[KeysEnvelope]:
-    """Revoke one integration key by its name, answered with the keys as they now stand."""
-    return Operation(revoke_call(name), lambda answer: expect(envelope_of(answer), "keys"))
+def revoke(name: str, *, dry_run: bool = False) -> Operation[KeysEnvelope]:
+    """Revoke one integration key by its name, or rehearse it, answered with the keys as they would then stand."""
+    return Operation(revoke_call(name, dry_run=dry_run), lambda answer: expect(envelope_of(answer), "keys"))
 
 
 def collection(claim: str) -> Operation[MintedKey]:
@@ -169,9 +182,34 @@ def device_key_challenge(name: str) -> Operation[DeviceChallengeEnvelope]:
     )
 
 
-def revoke_device_key(name: str) -> Operation[DeviceKeysEnvelope]:
-    """Revoke one device key by its name, answered with the device keys as they now stand."""
+def revoke_device_key(name: str, *, dry_run: bool = False) -> Operation[DeviceKeysEnvelope]:
+    """Revoke one device key by its name, or rehearse it, answered with the device keys as they would then stand."""
     return Operation(
-        revoke_device_key_call(name),
+        revoke_device_key_call(name, dry_run=dry_run),
         lambda answer: expect(envelope_of(answer), "device-keys"),
+    )
+
+
+def register_push_endpoint(registering: PushEndpointRegistering) -> Operation[PushEndpointEnvelope]:
+    """Register a phone's push endpoint, answered with the endpoint as registered."""
+    return Operation(
+        register_push_endpoint_call(registering),
+        lambda answer: expect(envelope_of(answer), "push-endpoint"),
+    )
+
+
+def push_endpoints() -> Operation[PushEndpointsEnvelope]:
+    """Ask for the push endpoints this credential keeps, in the order they were registered."""
+    return Operation(
+        push_endpoints_call(),
+        lambda answer: expect(envelope_of(answer), "push-endpoints"),
+        again=True,
+    )
+
+
+def remove_push_endpoint(name: str, *, dry_run: bool = False) -> Operation[PushEndpointsEnvelope]:
+    """Remove one push endpoint by its name, or rehearse it, answered with the endpoints as they would then stand."""
+    return Operation(
+        remove_push_endpoint_call(name, dry_run=dry_run),
+        lambda answer: expect(envelope_of(answer), "push-endpoints"),
     )
