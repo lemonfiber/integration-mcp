@@ -42,6 +42,7 @@ from . import actions_pull as _actions_pull
 from . import actions_push_woken as _actions_push_woken
 from . import actions_quality_reapply as _actions_quality_reapply
 from . import actions_quality_set as _actions_quality_set
+from . import actions_quality_sync as _actions_quality_sync
 from . import actions_quality_upgrade as _actions_quality_upgrade
 from . import actions_reissue as _actions_reissue
 from . import actions_remove as _actions_remove
@@ -56,6 +57,9 @@ from . import actions_settings_clear as _actions_settings_clear
 from . import actions_settings_set as _actions_settings_set
 from . import actions_space as _actions_space
 from . import actions_stop_seeding as _actions_stop_seeding
+from . import actions_subtitle_flag as _actions_subtitle_flag
+from . import actions_subtitles_fetch as _actions_subtitles_fetch
+from . import actions_subtitles_prove as _actions_subtitles_prove
 from . import actions_support as _actions_support
 from . import actions_switch as _actions_switch
 from . import actions_tune as _actions_tune
@@ -105,6 +109,7 @@ from .actions_pull import *
 from .actions_push_woken import *
 from .actions_quality_reapply import *
 from .actions_quality_set import *
+from .actions_quality_sync import *
 from .actions_quality_upgrade import *
 from .actions_reissue import *
 from .actions_remove import *
@@ -119,6 +124,9 @@ from .actions_settings_clear import *
 from .actions_settings_set import *
 from .actions_space import *
 from .actions_stop_seeding import *
+from .actions_subtitle_flag import *
+from .actions_subtitles_fetch import *
+from .actions_subtitles_prove import *
 from .actions_support import *
 from .actions_switch import *
 from .actions_tune import *
@@ -169,6 +177,7 @@ __all__ += _actions_pull.__all__
 __all__ += _actions_push_woken.__all__
 __all__ += _actions_quality_reapply.__all__
 __all__ += _actions_quality_set.__all__
+__all__ += _actions_quality_sync.__all__
 __all__ += _actions_quality_upgrade.__all__
 __all__ += _actions_reissue.__all__
 __all__ += _actions_remove.__all__
@@ -183,6 +192,9 @@ __all__ += _actions_settings_clear.__all__
 __all__ += _actions_settings_set.__all__
 __all__ += _actions_space.__all__
 __all__ += _actions_stop_seeding.__all__
+__all__ += _actions_subtitle_flag.__all__
+__all__ += _actions_subtitles_fetch.__all__
+__all__ += _actions_subtitles_prove.__all__
 __all__ += _actions_support.__all__
 __all__ += _actions_switch.__all__
 __all__ += _actions_tune.__all__

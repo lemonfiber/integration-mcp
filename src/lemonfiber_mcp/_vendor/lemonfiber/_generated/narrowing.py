@@ -17,6 +17,7 @@ from .kinds import (
     AskableEnvelope,
     AskableKindsEnvelope,
     AskedEnvelope,
+    AutomationsEnvelope,
     BackupEnvelope,
     BandwidthEnvelope,
     BesideEnvelope,
@@ -111,6 +112,8 @@ from .kinds import (
     StoredEnvelope,
     StuckEnvelope,
     SubstitutionEnvelope,
+    SubtitleFlagEnvelope,
+    SubtitlesEnvelope,
     TitleEnvelope,
     TraceEnvelope,
     TunedEnvelope,
@@ -152,6 +155,8 @@ class KindNarrowing(typing.Protocol):
     ) -> AskableKindsEnvelope: ...
     @typing.overload
     def __call__(self, envelope: Envelope, kind: typing.Literal["asked"], /) -> AskedEnvelope: ...
+    @typing.overload
+    def __call__(self, envelope: Envelope, kind: typing.Literal["automations"], /) -> AutomationsEnvelope: ...
     @typing.overload
     def __call__(self, envelope: Envelope, kind: typing.Literal["backup"], /) -> BackupEnvelope: ...
     @typing.overload
@@ -366,6 +371,12 @@ class KindNarrowing(typing.Protocol):
     def __call__(
         self, envelope: Envelope, kind: typing.Literal["substitution"], /
     ) -> SubstitutionEnvelope: ...
+    @typing.overload
+    def __call__(
+        self, envelope: Envelope, kind: typing.Literal["subtitle-flag"], /
+    ) -> SubtitleFlagEnvelope: ...
+    @typing.overload
+    def __call__(self, envelope: Envelope, kind: typing.Literal["subtitles"], /) -> SubtitlesEnvelope: ...
     @typing.overload
     def __call__(self, envelope: Envelope, kind: typing.Literal["title"], /) -> TitleEnvelope: ...
     @typing.overload

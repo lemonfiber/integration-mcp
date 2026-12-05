@@ -75,6 +75,17 @@
         "choices": null,
         "default": "off",
         "environment": null,
+        "name": "LEMONFIBER_QUALITY_PRUNE",
+        "readers": [],
+        "value": null,
+        "whose": {
+          "of": "core"
+        }
+      },
+      {
+        "choices": null,
+        "default": "off",
+        "environment": null,
         "name": "LEMONFIBER_SIGN_IN_CODES_BY_ADDRESS",
         "readers": [],
         "value": null,
@@ -109,6 +120,39 @@
         "default": "3",
         "environment": null,
         "name": "LEMONFIBER_SIGN_IN_CODES_WAITING",
+        "readers": [],
+        "value": null,
+        "whose": {
+          "of": "core"
+        }
+      },
+      {
+        "choices": null,
+        "default": null,
+        "environment": null,
+        "name": "LEMONFIBER_SUBTITLE_LANGUAGES",
+        "readers": [],
+        "value": null,
+        "whose": {
+          "of": "core"
+        }
+      },
+      {
+        "choices": null,
+        "default": null,
+        "environment": null,
+        "name": "LEMONFIBER_SUBTITLE_PROVIDERS",
+        "readers": [],
+        "value": null,
+        "whose": {
+          "of": "core"
+        }
+      },
+      {
+        "choices": null,
+        "default": "60",
+        "environment": null,
+        "name": "LEMONFIBER_SUBTITLE_SETTLE_MINUTES",
         "readers": [],
         "value": null,
         "whose": {
@@ -579,14 +623,14 @@
         "choices": null,
         "default": null,
         "environment": "RECYCLARR_CRON",
-        "name": "recyclarr:cron",
+        "name": "recyclarr:schedule",
         "readers": [
           {
             "default": "@daily",
             "met": true,
             "needs": {},
             "service": "recyclarr",
-            "variable": "CRON_SCHEDULE"
+            "variable": "schedule"
           }
         ],
         "value": null,

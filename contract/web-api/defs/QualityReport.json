@@ -25,6 +25,17 @@
       "description": "What became of the choice.",
       "$ref": "Disposition.json"
     },
+    "explained": {
+      "description": "A release's score explained, where one was asked about.",
+      "anyOf": [
+        {
+          "$ref": "ScoreExplained.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "music": {
       "description": "The audio-format choice for music, where one is set — media that has no\nresolution, so it is reported apart from the resolution presets rather than\nforced into their shape.",
       "anyOf": [
@@ -54,6 +65,13 @@
     "rehearsed": {
       "description": "Whether this was a rehearsal: what would have happened, with none of it done.\n\nSaid in a field of its own so that a rehearsal is never told from the real run by\nits wording alone.",
       "type": "boolean"
+    },
+    "sync": {
+      "description": "For each curator a quality sync holds to the preset, where the sync stands with it.",
+      "type": "array",
+      "items": {
+        "$ref": "QualitySync.json"
+      }
     }
   },
   "required": [
