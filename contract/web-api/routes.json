@@ -38,6 +38,8 @@
       "stop-seeding",
       "stored",
       "substitution",
+      "subtitle-flag",
+      "subtitles",
       "trace",
       "tuned",
       "undo",
@@ -77,6 +79,14 @@
     "path": "/api/askable/{id}/poster",
     "body": false,
     "kinds": []
+  },
+  {
+    "method": "GET",
+    "path": "/api/automations",
+    "body": false,
+    "kinds": [
+      "automations"
+    ]
   },
   {
     "method": "GET",
@@ -352,6 +362,8 @@
       "stop-seeding",
       "stored",
       "substitution",
+      "subtitle-flag",
+      "subtitles",
       "trace",
       "tuned",
       "undo",
@@ -402,6 +414,8 @@
       "stop-seeding",
       "stored",
       "substitution",
+      "subtitle-flag",
+      "subtitles",
       "trace",
       "tuned",
       "undo",
@@ -452,6 +466,8 @@
       "stop-seeding",
       "stored",
       "substitution",
+      "subtitle-flag",
+      "subtitles",
       "trace",
       "tuned",
       "undo",
@@ -780,6 +796,14 @@
     "body": false,
     "kinds": [
       "stuck"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/subtitles",
+    "body": false,
+    "kinds": [
+      "subtitles"
     ]
   },
   {
