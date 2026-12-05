@@ -73,6 +73,10 @@ class Read(enum.StrEnum):
     """Answers with `trace`; takes `term` and `season`."""
     STUCK = "stuck"
     """Answers with `stuck`."""
+    AUTOMATIONS = "automations"
+    """Answers with `automations`."""
+    SUBTITLES = "subtitles"
+    """Answers with `subtitles`."""
     BOOT = "boot"
     """Answers with `boot`."""
     WATCHER = "watcher"
@@ -84,7 +88,7 @@ class Read(enum.StrEnum):
     CONFIG = "config"
     """Answers with `config`; takes `key`."""
     QUALITY = "quality"
-    """Answers with `quality`."""
+    """Answers with `quality`; takes `release` and `media_type`."""
     EXPLAIN = "explain"
     """Answers with `glossary` or `word`; takes `word`."""
     BACKUPS = "backups"
@@ -217,12 +221,16 @@ READS: typing.Final[typing.Mapping[Read, Readable]] = types.MappingProxyType(
         Read.NEWS: Readable(("news-items",), ()),
         Read.TRACE: Readable(("trace",), (ReadParameter("term", False), ReadParameter("season", False))),
         Read.STUCK: Readable(("stuck",), ()),
+        Read.AUTOMATIONS: Readable(("automations",), ()),
+        Read.SUBTITLES: Readable(("subtitles",), ()),
         Read.BOOT: Readable(("boot",), ()),
         Read.WATCHER: Readable(("watcher",), ()),
         Read.COPYING: Readable(("copying",), ()),
         Read.QUEUE: Readable(("queue",), ()),
         Read.CONFIG: Readable(("config",), (ReadParameter("key", False),)),
-        Read.QUALITY: Readable(("quality",), ()),
+        Read.QUALITY: Readable(
+            ("quality",), (ReadParameter("release", False), ReadParameter("media_type", False))
+        ),
         Read.EXPLAIN: Readable(("glossary", "word"), (ReadParameter("word", False),)),
         Read.BACKUPS: Readable(("archives",), ()),
         Read.OUTBOUND: Readable(("outbound",), ()),

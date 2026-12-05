@@ -13,6 +13,7 @@ from . import archives as _archives
 from . import askable as _askable
 from . import askable_kinds as _askable_kinds
 from . import asked as _asked
+from . import automations as _automations
 from . import backup as _backup
 from . import bandwidth as _bandwidth
 from . import beside as _beside
@@ -107,6 +108,8 @@ from . import stop_seeding as _stop_seeding
 from . import stored as _stored
 from . import stuck as _stuck
 from . import substitution as _substitution
+from . import subtitle_flag as _subtitle_flag
+from . import subtitles as _subtitles
 from . import title as _title
 from . import trace as _trace
 from . import tuned as _tuned
@@ -133,6 +136,7 @@ from .archives import *
 from .askable import *
 from .askable_kinds import *
 from .asked import *
+from .automations import *
 from .backup import *
 from .bandwidth import *
 from .beside import *
@@ -227,6 +231,8 @@ from .stop_seeding import *
 from .stored import *
 from .stuck import *
 from .substitution import *
+from .subtitle_flag import *
+from .subtitles import *
 from .title import *
 from .trace import *
 from .tuned import *
@@ -254,6 +260,7 @@ __all__ += _archives.__all__
 __all__ += _askable.__all__
 __all__ += _askable_kinds.__all__
 __all__ += _asked.__all__
+__all__ += _automations.__all__
 __all__ += _backup.__all__
 __all__ += _bandwidth.__all__
 __all__ += _beside.__all__
@@ -348,6 +355,8 @@ __all__ += _stop_seeding.__all__
 __all__ += _stored.__all__
 __all__ += _stuck.__all__
 __all__ += _substitution.__all__
+__all__ += _subtitle_flag.__all__
+__all__ += _subtitles.__all__
 __all__ += _title.__all__
 __all__ += _trace.__all__
 __all__ += _tuned.__all__
