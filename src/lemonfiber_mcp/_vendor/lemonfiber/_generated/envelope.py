@@ -16,6 +16,7 @@ from .kinds import (
     AskableEnvelope,
     AskableKindsEnvelope,
     AskedEnvelope,
+    AutomationsEnvelope,
     BackupEnvelope,
     BandwidthEnvelope,
     BesideEnvelope,
@@ -110,6 +111,8 @@ from .kinds import (
     StoredEnvelope,
     StuckEnvelope,
     SubstitutionEnvelope,
+    SubtitleFlagEnvelope,
+    SubtitlesEnvelope,
     TitleEnvelope,
     TraceEnvelope,
     TunedEnvelope,
@@ -141,6 +144,7 @@ type Kind = typing.Literal[
     "askable",
     "askable-kinds",
     "asked",
+    "automations",
     "backup",
     "bandwidth",
     "beside",
@@ -235,6 +239,8 @@ type Kind = typing.Literal[
     "stored",
     "stuck",
     "substitution",
+    "subtitle-flag",
+    "subtitles",
     "title",
     "trace",
     "tuned",
@@ -267,6 +273,7 @@ type Envelope = (
     | AskableEnvelope
     | AskableKindsEnvelope
     | AskedEnvelope
+    | AutomationsEnvelope
     | BackupEnvelope
     | BandwidthEnvelope
     | BesideEnvelope
@@ -361,6 +368,8 @@ type Envelope = (
     | StoredEnvelope
     | StuckEnvelope
     | SubstitutionEnvelope
+    | SubtitleFlagEnvelope
+    | SubtitlesEnvelope
     | TitleEnvelope
     | TraceEnvelope
     | TunedEnvelope

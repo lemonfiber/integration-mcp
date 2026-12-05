@@ -8,7 +8,17 @@ and CI fails on any difference.
 import typing
 
 from ..shared.disposition import Disposition, MusicChoice
+from ..shared.proof import Proof
 from ..shared.stack_edit import StackEdit
+
+
+class FormatContribution(typing.TypedDict):
+    """One custom format a release matches, and what the profile gives it."""
+
+    format: str
+    """The custom format, by name."""
+    score: int
+    """What the profile gives it; zero where it gives it nothing."""
 
 
 class PresetChoice(typing.TypedDict):
@@ -32,6 +42,10 @@ class PresetChoice(typing.TypedDict):
     """Roughly how much disk an hour of it takes."""
     transcoding: str
     """What playback costs, in plain terms."""
+
+
+type ProfileLimit = typing.Literal["minimum", "cutoff"]
+"""Which of a quality profile's two limits a change is to."""
 
 
 class QualityEnvelope(typing.TypedDict):
@@ -71,6 +85,8 @@ class QualityReport(typing.TypedDict):
     """
     disposition: Disposition
     """What became of the choice."""
+    explained: typing.NotRequired[ScoreExplained | None]
+    """A release's score explained, where one was asked about."""
     music: typing.NotRequired[MusicChoice | None]
     """The audio-format choice for music, where one is set — media that has no
     resolution, so it is reported apart from the resolution presets rather than
@@ -94,11 +110,175 @@ class QualityReport(typing.TypedDict):
     Said in a field of its own so that a rehearsal is never told from the real run by
     its wording alone.
     """
+    sync: typing.NotRequired[list[QualitySync]]
+    """For each curator a quality sync holds to the preset, where the sync stands with it."""
+
+
+class QualitySync(typing.TypedDict):
+    """A quality sync's account of one curator."""
+
+    applied: typing.NotRequired[SyncApplied | None]
+    """What a sync asked of lemonfiber did with it; absent where none was asked."""
+    curator: str
+    """The curator, by name."""
+    diff: SyncDiff
+    """What reconciling it to the preset would do."""
+    differences: list[str]
+    """Each way the curator differs from what the catalogue gives the preset, in the
+    operator's words.
+    """
+    media_type: str
+    """What it files."""
+    proof: Proof
+    """Whether the sync is proved."""
+    state: SyncState
+    """Where the sync stands with it."""
+
+
+class ScoreExplained(typing.TypedDict):
+    """A release's score explained from the curator's own answers."""
+
+    curator: typing.NotRequired[str | None]
+    """The curator that scored it; absent where none files that media type."""
+    cutoff: typing.NotRequired[int | None]
+    """The profile's cutoff score; absent where no profile scores it."""
+    formats: list[FormatContribution]
+    """Each custom format it matches."""
+    media_type: str
+    """What it was asked of."""
+    minimum: typing.NotRequired[int | None]
+    """The profile's minimum score; absent where no profile scores it."""
+    profile: typing.NotRequired[str | None]
+    """The quality profile that scores it, by name; absent where none does."""
+    release: str
+    """The release, by its title."""
+    standing: ScoreStanding
+    """How the total stands against them."""
+    total: int
+    """What they come to."""
+    why: typing.NotRequired[str | None]
+    """Why it could not be explained, in the operator's words; absent where it was."""
+
+
+type ScoreStanding = typing.Literal["below-minimum", "taken", "at-cutoff", "unprofiled", "unknown"]
+"""How a release's total stands against the profile it answers."""
+
+
+type SyncApplied = (
+    SyncAppliedWritten | SyncAppliedRehearsed | SyncAppliedUnchanged | SyncAppliedKept | SyncAppliedRefused
+)
+"""What a sync asked of lemonfiber did with one curator."""
+
+
+class SyncAppliedKept(typing.TypedDict):
+    """A hand edit to the sync's configuration stands, so nothing was written over it."""
+
+    outcome: typing.Literal["kept"]
+    path: str
+    """The edited configuration, named as it may be shown."""
+
+
+class SyncAppliedRefused(typing.TypedDict):
+    """Nothing was written, or not all of it."""
+
+    outcome: typing.Literal["refused"]
+    why: str
+    """Why, in the operator's words."""
+
+
+class SyncAppliedRehearsed(typing.TypedDict):
+    """A rehearsal computed the diff and wrote nothing."""
+
+    outcome: typing.Literal["rehearsed"]
+
+
+class SyncAppliedUnchanged(typing.TypedDict):
+    """The curator already holds what the catalogue gives, so nothing was written."""
+
+    outcome: typing.Literal["unchanged"]
+
+
+class SyncAppliedWritten(typing.TypedDict):
+    """The diff was recorded in the journal and the preset written, each removal made;
+    the sync takes the preset up when it next runs against the curator.
+    """
+
+    outcome: typing.Literal["written"]
+
+
+class SyncDiff(typing.TypedDict):
+    """What reconciling one curator to the preset creates, changes and removes."""
+
+    formats_created: list[str]
+    """Each custom format to create, by name."""
+    formats_removed: list[str]
+    """Each custom format the preset does not name that pruning removes, by name; empty
+    while pruning is off.
+    """
+    limits_changed: typing.NotRequired[list[LimitChange]]
+    """Each quality profile's minimum or cutoff score to change."""
+    profiles_created: list[str]
+    """Each quality profile to create, by name."""
+    scores_changed: list[ScoreChange]
+    """Each score to change."""
+
+
+type SyncState = typing.Literal[
+    "unconfigured",
+    "in-sync",
+    "drift",
+    "previewed",
+    "waiting",
+    "failed",
+    "unreached",
+    "conflict",
+    "source-unavailable",
+]
+"""Where a quality sync stands with one curator."""
+
+
+LimitChange = typing.TypedDict(
+    "LimitChange",
+    {
+        "from": int,
+        "limit": ProfileLimit,
+        "profile": str,
+        "to": int,
+    },
+)
+"""One quality profile limit a diff changes."""
+
+
+ScoreChange = typing.TypedDict(
+    "ScoreChange",
+    {
+        "format": str,
+        "from": typing.NotRequired[int | None],
+        "profile": str,
+        "to": int,
+    },
+)
+"""One score a diff changes."""
 
 
 __all__ = [
+    "FormatContribution",
+    "LimitChange",
     "PresetChoice",
+    "ProfileLimit",
     "QualityEnvelope",
     "QualityOffered",
     "QualityReport",
+    "QualitySync",
+    "ScoreChange",
+    "ScoreExplained",
+    "ScoreStanding",
+    "SyncApplied",
+    "SyncAppliedKept",
+    "SyncAppliedRefused",
+    "SyncAppliedRehearsed",
+    "SyncAppliedUnchanged",
+    "SyncAppliedWritten",
+    "SyncDiff",
+    "SyncState",
 ]

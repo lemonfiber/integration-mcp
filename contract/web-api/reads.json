@@ -328,6 +328,22 @@
     "file": false
   },
   {
+    "path": "/api/automations",
+    "parameters": [],
+    "kinds": [
+      "automations"
+    ],
+    "file": false
+  },
+  {
+    "path": "/api/subtitles",
+    "parameters": [],
+    "kinds": [
+      "subtitles"
+    ],
+    "file": false
+  },
+  {
     "path": "/api/boot",
     "parameters": [],
     "kinds": [
@@ -374,7 +390,16 @@
   },
   {
     "path": "/api/quality",
-    "parameters": [],
+    "parameters": [
+      {
+        "name": "release",
+        "repeatable": false
+      },
+      {
+        "name": "media_type",
+        "repeatable": false
+      }
+    ],
     "kinds": [
       "quality"
     ],

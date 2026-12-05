@@ -37,9 +37,11 @@ from . import notification_kind as _notification_kind
 from . import obstacle as _obstacle
 from . import pinned as _pinned
 from . import plugin_constraint as _plugin_constraint
+from . import plugin_shape as _plugin_shape
 from . import policy as _policy
 from . import problem as _problem
 from . import problem_severity as _problem_severity
+from . import proof as _proof
 from . import protocols as _protocols
 from . import pulling as _pulling
 from . import reaches as _reaches
@@ -99,9 +101,11 @@ from .notification_kind import *
 from .obstacle import *
 from .pinned import *
 from .plugin_constraint import *
+from .plugin_shape import *
 from .policy import *
 from .problem import *
 from .problem_severity import *
+from .proof import *
 from .protocols import *
 from .pulling import *
 from .reaches import *
@@ -162,9 +166,11 @@ __all__ += _notification_kind.__all__
 __all__ += _obstacle.__all__
 __all__ += _pinned.__all__
 __all__ += _plugin_constraint.__all__
+__all__ += _plugin_shape.__all__
 __all__ += _policy.__all__
 __all__ += _problem.__all__
 __all__ += _problem_severity.__all__
+__all__ += _proof.__all__
 __all__ += _protocols.__all__
 __all__ += _pulling.__all__
 __all__ += _reaches.__all__

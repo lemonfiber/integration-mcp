@@ -1,7 +1,7 @@
 # Copyright (c) 2026 NightWorksIO
 """Every tool the server offers, as the contract describes it.
 
-Generated from the contract lemonfiber 4183e9d8e82394baf86567a10844caed46afb82e published, vendored in `contract/web-api/`.
+Generated from the contract lemonfiber 7b7f44f3b806526060a4dfaba4496815b8bf7e44 published, vendored in `contract/web-api/`.
 Do not edit: `just generate` rewrites it, and CI fails on any difference.
 """
 
@@ -12,7 +12,7 @@ from lemonfiber_mcp.shapes import Reach, ToolShape
 API_VERSION: Final = 1
 """The `api_version` the tools were generated for."""
 
-CONTRACT: Final = '4183e9d8e82394baf86567a10844caed46afb82e'
+CONTRACT: Final = '7b7f44f3b806526060a4dfaba4496815b8bf7e44'
 """The lemonfiber revision whose contract the tools were generated from."""
 
 TOOLS: Final[tuple[ToolShape, ...]] = (
@@ -357,6 +357,30 @@ TOOLS: Final[tuple[ToolShape, ...]] = (
         idempotent=True,
     ),
     ToolShape(
+        name='read_automations',
+        reach=Reach.READ,
+        target='automations',
+        capability='/api/automations',
+        parameters=(),
+        input_schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+        resource='lemonfiber://read/automations',
+        read_only=True,
+        destructive=False,
+        idempotent=True,
+    ),
+    ToolShape(
+        name='read_subtitles',
+        reach=Reach.READ,
+        target='subtitles',
+        capability='/api/subtitles',
+        parameters=(),
+        input_schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+        resource='lemonfiber://read/subtitles',
+        read_only=True,
+        destructive=False,
+        idempotent=True,
+    ),
+    ToolShape(
         name='read_boot',
         reach=Reach.READ,
         target='boot',
@@ -421,9 +445,11 @@ TOOLS: Final[tuple[ToolShape, ...]] = (
         reach=Reach.READ,
         target='quality',
         capability='/api/quality',
-        parameters=(),
-        input_schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
-        resource='lemonfiber://read/quality',
+        parameters=('release', 'media_type'),
+        input_schema={'type': 'object',
+                      'properties': {'release': {'type': 'string'}, 'media_type': {'type': 'string'}},
+                      'additionalProperties': False},
+        resource='lemonfiber://read/quality{?release,media_type}',
         read_only=True,
         destructive=False,
         idempotent=True,
@@ -850,7 +876,7 @@ TOOLS: Final[tuple[ToolShape, ...]] = (
         reach=Reach.ACTION,
         target='update',
         capability='/api/actions/update',
-        parameters=('wait', 'service', 'offer', 'confirm'),
+        parameters=('wait', 'service', 'offer', 'confirm', 'approved'),
         input_schema={'type': 'object',
                       'properties': {'wait': {'default': False,
                                               'description': 'Whether anything still downloading is let finish before '
@@ -863,7 +889,16 @@ TOOLS: Final[tuple[ToolShape, ...]] = (
                                      'confirm': {'default': False,
                                                  'description': 'Whether a cost the action would incur was agreed to in '
                                                                 'advance.',
-                                                 'type': 'boolean'}},
+                                                 'type': 'boolean'},
+                                     'approved': {'default': [],
+                                                  'description': 'Every value a recipe would carry elsewhere that is '
+                                                                 'approved, as `value@destination`,\n'
+                                                                 'every privileged shape, as `shape@service`, and every '
+                                                                 'credential granted to a\n'
+                                                                 'plugin, as `setting@plugin`, exactly as the reading '
+                                                                 'lists them.',
+                                                  'items': {'type': 'string'},
+                                                  'type': 'array'}},
                       'required': ['offer'],
                       'additionalProperties': False},
         resource=None,
