@@ -1,7 +1,7 @@
 # Copyright (c) 2026 NightWorksIO
 """Every tool the server offers, as the contract describes it.
 
-Generated from the contract lemonfiber 7b7f44f3b806526060a4dfaba4496815b8bf7e44 published, vendored in `contract/web-api/`.
+Generated from the contract lemonfiber 371b624fe294b623f176ac42db31c82f4e2d9c3d published, vendored in `contract/web-api/`.
 Do not edit: `just generate` rewrites it, and CI fails on any difference.
 """
 
@@ -12,7 +12,7 @@ from lemonfiber_mcp.shapes import Reach, ToolShape
 API_VERSION: Final = 1
 """The `api_version` the tools were generated for."""
 
-CONTRACT: Final = '7b7f44f3b806526060a4dfaba4496815b8bf7e44'
+CONTRACT: Final = '371b624fe294b623f176ac42db31c82f4e2d9c3d'
 """The lemonfiber revision whose contract the tools were generated from."""
 
 TOOLS: Final[tuple[ToolShape, ...]] = (
@@ -376,6 +376,18 @@ TOOLS: Final[tuple[ToolShape, ...]] = (
         parameters=(),
         input_schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
         resource='lemonfiber://read/subtitles',
+        read_only=True,
+        destructive=False,
+        idempotent=True,
+    ),
+    ToolShape(
+        name='read_subtitles_languages',
+        reach=Reach.READ,
+        target='subtitles/languages',
+        capability='/api/subtitles/languages',
+        parameters=(),
+        input_schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+        resource='lemonfiber://read/subtitles/languages',
         read_only=True,
         destructive=False,
         idempotent=True,
