@@ -1,7 +1,7 @@
 # Copyright (c) 2026 NightWorksIO
 """Every tool the server offers, as the contract describes it.
 
-Generated from the contract lemonfiber 2883fc4e6fee10eec2da76994ca8fd67f5dc7657 published, vendored in `contract/web-api/`.
+Generated from the contract lemonfiber 518ddecea9a47284d7c48f325a0dfea519417769 published, vendored in `contract/web-api/`.
 Do not edit: `just generate` rewrites it, and CI fails on any difference.
 """
 
@@ -12,7 +12,7 @@ from lemonfiber_mcp.shapes import Reach, ToolShape
 API_VERSION: Final = 1
 """The `api_version` the tools were generated for."""
 
-CONTRACT: Final = '2883fc4e6fee10eec2da76994ca8fd67f5dc7657'
+CONTRACT: Final = '518ddecea9a47284d7c48f325a0dfea519417769'
 """The lemonfiber revision whose contract the tools were generated from."""
 
 TOOLS: Final[tuple[ToolShape, ...]] = (
@@ -400,6 +400,18 @@ TOOLS: Final[tuple[ToolShape, ...]] = (
         parameters=(),
         input_schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
         resource='lemonfiber://read/boot',
+        read_only=True,
+        destructive=False,
+        idempotent=True,
+    ),
+    ToolShape(
+        name='read_walkthrough_offer',
+        reach=Reach.READ,
+        target='walkthrough/offer',
+        capability='/api/walkthrough/offer',
+        parameters=(),
+        input_schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+        resource='lemonfiber://read/walkthrough/offer',
         read_only=True,
         destructive=False,
         idempotent=True,
