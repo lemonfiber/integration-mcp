@@ -1,7 +1,7 @@
 # Copyright (c) 2026 NightWorksIO
 """Every tool the server offers, as the contract describes it.
 
-Generated from the contract lemonfiber eb035c2b0ca8febea38218a8540f26a2e7cce739 published, vendored in `contract/web-api/`.
+Generated from the contract lemonfiber 5ab09dea6f902fd172a0f547bf1096d8c8c87870 published, vendored in `contract/web-api/`.
 Do not edit: `just generate` rewrites it, and CI fails on any difference.
 """
 
@@ -12,7 +12,7 @@ from lemonfiber_mcp.shapes import Reach, ToolShape
 API_VERSION: Final = 1
 """The `api_version` the tools were generated for."""
 
-CONTRACT: Final = 'eb035c2b0ca8febea38218a8540f26a2e7cce739'
+CONTRACT: Final = '5ab09dea6f902fd172a0f547bf1096d8c8c87870'
 """The lemonfiber revision whose contract the tools were generated from."""
 
 TOOLS: Final[tuple[ToolShape, ...]] = (
@@ -388,6 +388,30 @@ TOOLS: Final[tuple[ToolShape, ...]] = (
         parameters=(),
         input_schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
         resource='lemonfiber://read/subtitles/languages',
+        read_only=True,
+        destructive=False,
+        idempotent=True,
+    ),
+    ToolShape(
+        name='read_cross_seed',
+        reach=Reach.READ,
+        target='cross-seed',
+        capability='/api/cross-seed',
+        parameters=(),
+        input_schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+        resource='lemonfiber://read/cross-seed',
+        read_only=True,
+        destructive=False,
+        idempotent=True,
+    ),
+    ToolShape(
+        name='read_announce',
+        reach=Reach.READ,
+        target='announce',
+        capability='/api/announce',
+        parameters=(),
+        input_schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+        resource='lemonfiber://read/announce',
         read_only=True,
         destructive=False,
         idempotent=True,
