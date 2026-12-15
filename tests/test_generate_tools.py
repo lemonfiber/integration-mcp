@@ -208,8 +208,12 @@ def test_the_module_is_written_and_then_checks_clean(
 ) -> None:
     assert generate_tools.run([], root) == 0
     written = (root / generate_tools.OUTPUT).read_text(encoding="utf-8")
+    actions = (root / generate_tools.ACTIONS_MODULE).read_text(encoding="utf-8")
     assert f"lemonfiber {'a' * 40} published" in written
-    assert "name='rehearse_downloads_pause'" in written
+    assert "TOOLS: Final[tuple[ToolShape, ...]] = (*READS, *ACTIONS)" in written
+    assert "name='rehearse_downloads_pause'" in actions
+    assert "name='read_" in (root / generate_tools.READS_MODULE).read_text(encoding="utf-8")
+    assert "name='read_" not in actions
     assert (root / generate_tools.OUTPUT).with_name("__init__.py").is_file()
     assert generate_tools.run(["--check"], root) == 0
     assert "is what the vendored contract generates" in capsys.readouterr().out
@@ -221,9 +225,13 @@ def test_a_module_the_contract_no_longer_generates_fails_the_check(
 ) -> None:
     assert generate_tools.run(["--check"], root) == 1
     assert generate_tools.run([], root) == 0
+    capsys.readouterr()
     write(root, "web-api/key-callable.json", [PAUSE])
     assert generate_tools.run(["--check"], root) == 1
-    assert "Run `just generate`" in capsys.readouterr().err
+    said = capsys.readouterr().err
+    assert f"{generate_tools.ACTIONS_MODULE} is not what" in said
+    assert f"{generate_tools.READS_MODULE} is not what" not in said
+    assert "Run `just generate`" in said
 
 
 def test_the_module_in_this_tree_is_what_its_contract_generates() -> None:

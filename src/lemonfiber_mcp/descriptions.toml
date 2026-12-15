@@ -205,6 +205,12 @@ operator = "Where finding subtitles stands: whether it is set up and working, th
 [read_subtitles_languages]
 operator = "The subtitle languages the household wants, by name alone and most wanted first, as a member is offered them."
 
+[read_cross_seed]
+operator = "Cross-seeding: the tool that runs it, whether the torrent client and each indexer take its credential, whether its wiring is proved, the last pass or the one running, and what that pass decided for each local item it matched."
+
+[read_announce]
+operator = "Announce-driven grabbing: the watcher, each announce channel, each filter and whether it is silent, each download destination's credential, the matches held, how many lines were skipped unparsed, and whether its wiring is proved."
+
 [read_boot]
 operator = "What became of the last restart: when this machine last started, the post-boot verification kept for that start and the newest kept for any, why a verification against it started nothing, and since when and for how many starts the stack has not come back."
 
