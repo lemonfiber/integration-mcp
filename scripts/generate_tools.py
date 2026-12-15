@@ -11,8 +11,8 @@ The contract is read from disk and nothing else: generation reaches no network,
 refuses an `api_version` it does not implement, refuses a reference it cannot
 resolve or that could be read two ways, and writes nothing when it refuses.
 
-    python3 scripts/generate_tools.py          write the module
-    python3 scripts/generate_tools.py --check  fail where the module is not what the contract generates
+    python3 scripts/generate_tools.py          write the modules
+    python3 scripts/generate_tools.py --check  fail where a module is not what the contract generates
 """
 
 import argparse
@@ -30,6 +30,8 @@ CONTRACT: Final = pathlib.Path("contract/web-api")
 INDEX: Final = "index.json"
 REVISION: Final = pathlib.Path("contract/VERSION")
 OUTPUT: Final = pathlib.Path("src/lemonfiber_mcp/_generated/tools.py")
+READS_MODULE: Final = OUTPUT.with_name("reads.py")
+ACTIONS_MODULE: Final = OUTPUT.with_name("actions.py")
 SPOKEN: Final = 1
 """The `api_version` this generator implements."""
 
@@ -42,6 +44,8 @@ OFFER: Final = "offer"
 """The argument an action takes its rehearsal's offer as."""
 SCHEME: Final = "lemonfiber://"
 PLACEHOLDER: Final = re.compile(r"\{([a-z_]+)\}")
+CALLED: Final = frozenset({"action", "rehearsal"})
+"""The reaches of the tools that call an action, rather than read."""
 DESCRIBED_ONLY: Final = frozenset({"$ref", "description"})
 """What may stand beside a reference: an annotation, never a constraint."""
 
@@ -283,11 +287,11 @@ def shapes(root: pathlib.Path) -> list[Shape]:
     return generated
 
 
-def module(generated: list[Shape], revision: str) -> str:
-    """Return the module's source, the same bytes for the same contract."""
-    lines = [
+def heading(holds: str, revision: str) -> list[str]:
+    """Return a generated module's opening lines: what it holds, and where it was generated from."""
+    return [
         "# Copyright (c) 2026 NightWorksIO",
-        '"""Every tool the server offers, as the contract describes it.',
+        f'"""{holds}',
         "",
         f"Generated from the contract lemonfiber {revision} published, vendored in `contract/web-api/`.",
         "Do not edit: `just generate` rewrites it, and CI fails on any difference.",
@@ -295,15 +299,16 @@ def module(generated: list[Shape], revision: str) -> str:
         "",
         "from typing import Final",
         "",
+    ]
+
+
+def part(generated: list[Shape], name: str, holds: str, revision: str) -> str:
+    """Return the source of a module holding these tools as one tuple, the same bytes for the same contract."""
+    lines = [
+        *heading(holds, revision),
         "from lemonfiber_mcp.shapes import Reach, ToolShape",
         "",
-        f"API_VERSION: Final = {SPOKEN}",
-        '"""The `api_version` the tools were generated for."""',
-        "",
-        f"CONTRACT: Final = {revision!r}",
-        '"""The lemonfiber revision whose contract the tools were generated from."""',
-        "",
-        "TOOLS: Final[tuple[ToolShape, ...]] = (",
+        f"{name}: Final[tuple[ToolShape, ...]] = (",
     ]
     for shape in generated:
         schema = pprint.pformat(shape.input_schema, width=100, sort_dicts=False)
@@ -323,13 +328,49 @@ def module(generated: list[Shape], revision: str) -> str:
                 "    ),",
             ),
         )
-    lines.extend(
-        (
-            ")",
-            '"""Each tool, reads first in the order the contract lists them, then the actions a key may call."""',
-        ),
-    )
+    lines.append(")")
     return "\n".join(lines) + "\n"
+
+
+def modules(generated: list[Shape], revision: str) -> dict[pathlib.Path, str]:
+    """Return each module's source by where it is written: the reads, the actions, and every tool, reads first."""
+    reads = [shape for shape in generated if shape.reach not in CALLED]
+    actions = [shape for shape in generated if shape.reach in CALLED]
+    tools = [
+        *heading("Every tool the server offers, as the contract describes it.", revision),
+        "from lemonfiber_mcp._generated.actions import ACTIONS",
+        "from lemonfiber_mcp._generated.reads import READS",
+        "from lemonfiber_mcp.shapes import ToolShape",
+        "",
+        f"API_VERSION: Final = {SPOKEN}",
+        '"""The `api_version` the tools were generated for."""',
+        "",
+        f"CONTRACT: Final = {revision!r}",
+        '"""The lemonfiber revision whose contract the tools were generated from."""',
+        "",
+        "TOOLS: Final[tuple[ToolShape, ...]] = (*READS, *ACTIONS)",
+        '"""Each tool, reads first in the order the contract lists them, then the actions a key may call."""',
+    ]
+    return {
+        READS_MODULE: part(
+            reads,
+            "READS",
+            "Each read the web API serves, as a tool, in the order the contract lists them.",
+            revision,
+        ),
+        ACTIONS_MODULE: part(
+            actions,
+            "ACTIONS",
+            "Each action a key may call, as a tool, and its rehearsal beside it.",
+            revision,
+        ),
+        OUTPUT: "\n".join(tools) + "\n",
+    }
+
+
+def written(path: pathlib.Path, source: str) -> bool:
+    """Return whether the file holds exactly this source."""
+    return path.is_file() and path.read_text(encoding="utf-8") == source
 
 
 def run(arguments: list[str], root: pathlib.Path = ROOT) -> int:
@@ -339,26 +380,29 @@ def run(arguments: list[str], root: pathlib.Path = ROOT) -> int:
     asked = parser.parse_args(arguments)
     try:
         revision = (root / REVISION).read_text(encoding="ascii").strip()
-        source = module(shapes(root), revision)
+        sources = modules(shapes(root), revision)
     except (GenerationError, OSError) as fault:
         sys.stderr.write(f"::error::{fault}\n")
         return 1
     output = root / OUTPUT
     if asked.check:
-        if not output.is_file() or output.read_text(encoding="utf-8") != source:
+        differing = [path for path, source in sources.items() if not written(root / path, source)]
+        for path in differing:
             sys.stderr.write(
-                f"::error::{OUTPUT} is not what the vendored contract generates. Run `just generate`.\n",
+                f"::error::{path} is not what the vendored contract generates. Run `just generate`.\n",
             )
+        if differing:
             return 1
-        sys.stdout.write(f"{OUTPUT} is what the vendored contract generates.\n")
+        sys.stdout.write(f"{OUTPUT.parent} is what the vendored contract generates.\n")
         return 0
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(source, encoding="utf-8")
+    for path, source in sources.items():
+        (root / path).write_text(source, encoding="utf-8")
     (output.parent / "__init__.py").write_text(
         '# Copyright (c) 2026 NightWorksIO\n"""What `scripts/generate_tools.py` writes from the vendored contract."""\n',
         encoding="utf-8",
     )
-    sys.stdout.write(f"wrote {OUTPUT}.\n")
+    sys.stdout.write(f"wrote {OUTPUT.parent}.\n")
     return 0
 
 
