@@ -211,6 +211,16 @@ operator = "Cross-seeding: the tool that runs it, whether the torrent client and
 [read_announce]
 operator = "Announce-driven grabbing: the watcher, each announce channel, each filter and whether it is silent, each download destination's credential, the matches held, how many lines were skipped unparsed, and whether its wiring is proved."
 
+[read_playback_stats]
+operator = "Whether the record of viewing works, and nothing of what anybody watched: its state and proof, whether the recorder is hosted, when a session was last heard, how far the backfill has come, how many days are kept, and each day's totals of plays and hours."
+
+[read_watched]
+operator = "One member's own viewing history. It answers only a key scoped to that member; an operator key is refused, because the operator is never told what anybody watched."
+[read_watched.parameters]
+member = "Whose history, by the name they are known by."
+[read_watched.household]
+description = "What you have watched, each title with when and how far through, and from when the record begins. It lists nothing while your history is hidden or turned off."
+
 [read_boot]
 operator = "What became of the last restart: when this machine last started, the post-boot verification kept for that start and the newest kept for any, why a verification against it started nothing, and since when and for how many starts the stack has not come back."
 
