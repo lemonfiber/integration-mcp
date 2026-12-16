@@ -28,6 +28,7 @@ HOUSEHOLD_TOOLS: Final = frozenset(
         "read_held_poster",
         "read_held_backdrop",
         "read_watching",
+        "read_watched",
         "read_playing",
         "read_channels",
         "read_guide",
