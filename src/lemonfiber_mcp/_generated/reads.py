@@ -1,7 +1,7 @@
 # Copyright (c) 2026 NightWorksIO
 """Each read the web API serves, as a tool, in the order the contract lists them.
 
-Generated from the contract lemonfiber 076f900fc154657f39f49daa7e10245e64ce0d59 published, vendored in `contract/web-api/`.
+Generated from the contract lemonfiber 22e85311f8270aa3ce95845688bc1328b996195b published, vendored in `contract/web-api/`.
 Do not edit: `just generate` rewrites it, and CI fails on any difference.
 """
 
@@ -418,6 +418,18 @@ READS: Final[tuple[ToolShape, ...]] = (
         parameters=(),
         input_schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
         resource='lemonfiber://read/playback-stats',
+        read_only=True,
+        destructive=False,
+        idempotent=True,
+    ),
+    ToolShape(
+        name='read_cleanup',
+        reach=Reach.READ,
+        target='cleanup',
+        capability='/api/cleanup',
+        parameters=(),
+        input_schema={'type': 'object', 'properties': {}, 'additionalProperties': False},
+        resource='lemonfiber://read/cleanup',
         read_only=True,
         destructive=False,
         idempotent=True,
