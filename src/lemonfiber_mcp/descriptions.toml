@@ -278,6 +278,9 @@ tier = "Which removal to read: `stop`, `services`, `configuration` or `media`. L
 [read_space]
 operator = "The account of the disk: when it will be full, where the room went, and what could be got back."
 
+[read_cleanup]
+operator = "Where library cleanup stands: its state, whether it is proved against the record of playback, the request service and the curators, the idle days, the plan waiting for the operator's yes with each title, file, size, rule and when it was last played, naming nobody, or that nothing matches, why the last plan asked for was refused, and what the last apply came to, file by file."
+
 [read_bandwidth]
 operator = "The account of the internet line: what it carries, the limits in force, and whether each download client is keeping to them."
 
