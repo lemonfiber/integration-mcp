@@ -215,7 +215,13 @@ operator = "Announce-driven grabbing: the watcher, each announce channel, each f
 operator = "Whether the record of viewing works, and nothing of what anybody watched: its state and proof, whether the recorder is hosted, when a session was last heard, how far the backfill has come, how many days are kept, and each day's totals of plays and hours."
 
 [read_metrics]
-operator = "Where the metrics pipeline stands: its state, whether this machine runs the scraper, the bytes the store holds and is projected to over the days it keeps, and each service as up, down or unmonitored, with when it was last scraped, why its last scrape failed, each series it declares that the scrape did not hold, and how many series were dropped today."
+operator = "Where the metrics pipeline stands: its state and whether its last proof found it working, whether this machine runs the scraper, the bytes the store holds and is projected to over the days it keeps, each service as up, down or unmonitored, with when it was last scraped, why its last scrape failed, each series it declares that the scrape did not hold, and how many series were dropped today, each dashboard generated from the stack by name with each panel that draws nothing and whether its file was changed by hand, and the renderer settled, with each dashboard it holds that has drifted from the generated ones."
+
+[read_metrics_dashboards_by_name]
+operator = "One dashboard generated from the stack, drawn: each panel's query and each series it draws, every point with when and its value, over a range ending now, and for a panel whose query was refused, why. A name no dashboard has, and a range outside what is kept, are refused."
+[read_metrics_dashboards_by_name.parameters]
+name = "The dashboard, by the name the metrics pipeline's reading lists it under."
+range = "How far back to draw, in whole seconds, from 300 to the seconds in the days kept. Leave out for a day."
 
 [read_watched]
 operator = "One member's own viewing history. It answers only a key scoped to that member; an operator key is refused, because the operator is never told what anybody watched."
