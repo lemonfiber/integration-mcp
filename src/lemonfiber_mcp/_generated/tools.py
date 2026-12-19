@@ -1,7 +1,7 @@
 # Copyright (c) 2026 NightWorksIO
 """Every tool the server offers, as the contract describes it.
 
-Generated from the contract lemonfiber 3bc5c13ece2de4c66a8d0af236aa241bef7edb37 published, vendored in `contract/web-api/`.
+Generated from the contract lemonfiber 1367c6c5d2f0ebddfd449af19252013d786319b2 published, vendored in `contract/web-api/`.
 Do not edit: `just generate` rewrites it, and CI fails on any difference.
 """
 
@@ -14,7 +14,7 @@ from lemonfiber_mcp.shapes import ToolShape
 API_VERSION: Final = 1
 """The `api_version` the tools were generated for."""
 
-CONTRACT: Final = '3bc5c13ece2de4c66a8d0af236aa241bef7edb37'
+CONTRACT: Final = '1367c6c5d2f0ebddfd449af19252013d786319b2'
 """The lemonfiber revision whose contract the tools were generated from."""
 
 TOOLS: Final[tuple[ToolShape, ...]] = (*READS, *ACTIONS)
