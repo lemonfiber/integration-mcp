@@ -65,7 +65,7 @@ package = false
 include = ["src", "tests", "scripts"]
 # The vendored client is held to strict typing in its own repository, and is
 # found here through `extraPaths`, where its own absolute imports find it.
-exclude = ["src/lemonfiber_mcp/_vendor", "scripts/no_open_codeql_alert.py", "**/__pycache__", ".venv"]
+exclude = ["src/lemonfiber_mcp/_vendor", "**/__pycache__", ".venv"]
 extraPaths = ["src", "src/lemonfiber_mcp/_vendor"]
 pythonVersion = "3.14"
 typeCheckingMode = "strict"
@@ -95,9 +95,8 @@ timeout = 120
 [tool.coverage.run]
 branch = true
 source = ["src", "scripts"]
-# The vendored client is measured in its own repository, and
-# `no_open_codeql_alert.py` is the spec's shared gate, measured where it is kept.
-omit = ["src/lemonfiber_mcp/_vendor/*", "scripts/no_open_codeql_alert.py"]
+# The vendored client is measured in its own repository.
+omit = ["src/lemonfiber_mcp/_vendor/*"]
 
 [tool.coverage.report]
 fail_under = 100
