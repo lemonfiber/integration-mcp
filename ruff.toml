@@ -8,11 +8,10 @@
 target-version = "py314"
 line-length = 110
 
-# A byte-identical copy of the spec's shared gate, linted where it is maintained;
-# sdk-python, copied byte for byte and linted in its own repository; and what the
+# sdk-python, copied byte for byte and linted in its own repository, and what the
 # generator writes, which `scripts/generate_tools.py --check` holds to the
 # contract instead.
-extend-exclude = ["scripts/no_open_codeql_alert.py", "src/lemonfiber_mcp/_vendor", "src/lemonfiber_mcp/_generated"]
+extend-exclude = ["src/lemonfiber_mcp/_vendor", "src/lemonfiber_mcp/_generated"]
 
 [lint]
 select = ["ALL", "E", "W", "F", "B", "I", "SIM", "UP", "RUF", "EXE", "FURB", "ISC"]
