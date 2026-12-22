@@ -1,7 +1,7 @@
 # Copyright (c) 2026 NightWorksIO
 """Each read the web API serves, as a tool, in the order the contract lists them.
 
-Generated from the contract lemonfiber 9e5b19c08232b800af1213f3610db364dbafe245 published, vendored in `contract/web-api/`.
+Generated from the contract lemonfiber 1a54085e5a9fc0b0b691fe795057aa073c9c4dce published, vendored in `contract/web-api/`.
 Do not edit: `just generate` rewrites it, and CI fails on any difference.
 """
 
