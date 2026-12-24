@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final, cast
 
 import mcp_types as types
+from lemonfiber import UnrecognisedWord
 
 from lemonfiber_mcp._generated.tools import TOOLS
 from lemonfiber_mcp.shapes import Reach, ToolShape
@@ -51,8 +52,13 @@ UNKNOWN: Final = Audience.HOUSEHOLD
 """Whose words a credential is described in before the stack has said its scope."""
 
 
-def audience_of(scope: CredentialScope) -> Audience:
-    """Return whose words a credential of a scope is described in: the household's for a member's."""
+def audience_of(scope: CredentialScope | UnrecognisedWord) -> Audience:
+    """Return whose words a credential of a scope is described in: the household's for a member's.
+
+    A scope this client was not generated with is described as one the stack has not said.
+    """
+    if isinstance(scope, UnrecognisedWord):
+        return UNKNOWN
     return Audience.HOUSEHOLD if scope == MEMBER else Audience.OPERATOR
 
 
@@ -222,7 +228,7 @@ def offered(capabilities: CapabilitySet, audience: Audience) -> dict[str, types.
     tools: dict[str, types.Tool] = {}
     for shape in TOOLS:
         state = capabilities.of(shape.capability)
-        if state not in OFFERED_STATES:
+        if isinstance(state, UnrecognisedWord) or state not in OFFERED_STATES:
             continue
         made = tool(shape, audience, state)
         if made is None:
