@@ -8,7 +8,7 @@ import types as builtin_types
 from typing import TYPE_CHECKING, Final, cast
 
 import pytest
-from lemonfiber import CapabilitySet
+from lemonfiber import CapabilitySet, UnrecognisedWord
 
 from lemonfiber_mcp import catalogue, stack
 from lemonfiber_mcp._generated.tools import TOOLS
@@ -16,6 +16,8 @@ from lemonfiber_mcp.catalogue import Audience
 from lemonfiber_mcp.shapes import Reach, ToolShape
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from lemonfiber._generated import CapabilityState, CredentialScope
 
 ROOT: Final = pathlib.Path(__file__).resolve().parent.parent
@@ -46,7 +48,10 @@ posters, the kinds they may ask for, the covers of their own requests, how they 
 and the connection."""
 
 
-def capability_set(states: dict[str, CapabilityState], scope: CredentialScope = "operator") -> CapabilitySet:
+def capability_set(
+    states: Mapping[str, CapabilityState | UnrecognisedWord],
+    scope: CredentialScope = "operator",
+) -> CapabilitySet:
     """Return a capability set as the client reads one, for a credential of a scope."""
     return CapabilitySet(builtin_types.MappingProxyType(states), dt.datetime.now(dt.UTC), scope)
 
@@ -146,6 +151,10 @@ def test_a_credential_reads_the_words_of_its_scope(scope: CredentialScope, audie
     assert catalogue.audience_of(scope) is audience
 
 
+def test_a_scope_this_client_was_not_generated_with_reads_the_words_of_an_unsaid_one() -> None:
+    assert catalogue.audience_of(UnrecognisedWord("guest")) is catalogue.UNKNOWN
+
+
 def test_a_tool_with_no_household_words_is_not_offered_to_a_member() -> None:
     assert catalogue.tool(catalogue.SHAPES["read_status"], Audience.HOUSEHOLD) is None
 
@@ -196,6 +205,14 @@ def test_an_act_key_is_offered_the_actions_and_the_job_tool() -> None:
 
 def test_what_the_stack_does_not_have_or_does_not_permit_is_not_offered() -> None:
     offered = catalogue.offered(capability_set({"/api/status": "unpermitted"}), Audience.OPERATOR)
+    assert offered == {}
+
+
+def test_a_state_this_client_was_not_generated_with_is_not_offered() -> None:
+    offered = catalogue.offered(
+        capability_set({"/api/status": UnrecognisedWord("suspended")}),
+        Audience.OPERATOR,
+    )
     assert offered == {}
 
 
