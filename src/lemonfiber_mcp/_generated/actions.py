@@ -1,7 +1,7 @@
 # Copyright (c) 2026 NightWorksIO
 """Each action a key may call, as a tool, and its rehearsal beside it.
 
-Generated from the contract lemonfiber a6474c8a2f1cf329f1333bd46add383d69ad74f5 published, vendored in `contract/web-api/`.
+Generated from the contract lemonfiber 82fbcd48f2aa57bc356d91b96a8d058bc3137f25 published, vendored in `contract/web-api/`.
 Do not edit: `just generate` rewrites it, and CI fails on any difference.
 """
 
