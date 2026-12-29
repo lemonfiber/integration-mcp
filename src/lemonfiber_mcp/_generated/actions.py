@@ -1,7 +1,7 @@
 # Copyright (c) 2026 NightWorksIO
 """Each action a key may call, as a tool, and its rehearsal beside it.
 
-Generated from the contract lemonfiber e0aa8f189afa2364a10b9d17ada3425b57330748 published, vendored in `contract/web-api/`.
+Generated from the contract lemonfiber 4a0c687b11378474874b04f83ab9ecc6514a541b published, vendored in `contract/web-api/`.
 Do not edit: `just generate` rewrites it, and CI fails on any difference.
 """
 
@@ -83,12 +83,16 @@ ACTIONS: Final[tuple[ToolShape, ...]] = (
         reach=Reach.REHEARSAL,
         target='update',
         capability='/api/actions/update',
-        parameters=('wait', 'service'),
+        parameters=('wait', 'interrupt', 'service'),
         input_schema={'type': 'object',
                       'properties': {'wait': {'default': False,
                                               'description': 'Whether anything still downloading is let finish before '
                                                              'the stop.',
                                               'type': 'boolean'},
+                                     'interrupt': {'default': False,
+                                                   'description': 'Whether anything still downloading is interrupted, '
+                                                                  'which an update asks to be told.',
+                                                   'type': 'boolean'},
                                      'service': {'default': None,
                                                  'description': 'The one service to act on instead of the whole stack.',
                                                  'type': ['string', 'null']}},
@@ -104,12 +108,16 @@ ACTIONS: Final[tuple[ToolShape, ...]] = (
         reach=Reach.ACTION,
         target='update',
         capability='/api/actions/update',
-        parameters=('wait', 'service', 'offer', 'confirm', 'approved'),
+        parameters=('wait', 'interrupt', 'service', 'offer', 'confirm', 'approved'),
         input_schema={'type': 'object',
                       'properties': {'wait': {'default': False,
                                               'description': 'Whether anything still downloading is let finish before '
                                                              'the stop.',
                                               'type': 'boolean'},
+                                     'interrupt': {'default': False,
+                                                   'description': 'Whether anything still downloading is interrupted, '
+                                                                  'which an update asks to be told.',
+                                                   'type': 'boolean'},
                                      'service': {'default': None,
                                                  'description': 'The one service to act on instead of the whole stack.',
                                                  'type': ['string', 'null']},
