@@ -381,7 +381,7 @@ async def test_work_still_going_after_a_while_is_answered_with_its_name(
 
 
 async def test_the_job_tool_says_where_work_stands_ended_included(stack: Stack, mcp_client: Client) -> None:
-    ended = envelope("job", {"action": "restart", "job": JOB})
+    ended = envelope("ended", {"action": "restart", "ended": "released", "job": JOB})
     stack.reply(f"/api/jobs/{JOB}", Reply(body=ended))
     assert data_of(await mcp_client.call_tool("job", {"job": JOB})) == {
         "job": JOB,
